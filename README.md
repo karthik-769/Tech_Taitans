@@ -24,6 +24,44 @@ This project is a local Streamlit copilot that helps answer common SBI banking-s
 
 The demo runs with a small local Ollama model and CPU-based retrieval. It does not access customer accounts or connect to live SBI systems. Telugu responses are available as an optional feature and need review by a fluent speaker.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    Customer[Customer question] --> UI[Streamlit chat]
+    UI --> Mask[PII masking]
+    Mask --> Safety{Safety checks}
+    Safety -->|Refused| Refusal[Safe refusal]
+    Safety -->|Allowed| Intent[Banking77 intent classifier<br/>Sentence Transformers + scikit-learn]
+    Intent --> Retrieve[Search approved SBI passages]
+
+    subgraph Indexing[Document indexing]
+        PDFs[Approved SBI PDFs and support guide] --> Extract[pypdf text and page extraction]
+        Extract --> Embed[Sentence Transformer embeddings]
+        Embed --> Chroma[ChromaDB index]
+        Embed -. fallback .-> TFIDF[TF-IDF retrieval]
+    end
+
+    Chroma --> Retrieve
+    TFIDF --> Retrieve
+    Retrieve --> Filter[Filter unsafe or instruction-like passages]
+    Filter --> Evidence[Retrieved passages with source and page]
+    Evidence --> LLM[Ollama Qwen2.5 3B]
+    LLM --> Validate[Citation, number, and evidence checks]
+    Validate -->|Pass| Answer[Cited answer]
+    Validate -->|Fail| Fallback[Extractive cited fallback or unable-to-answer response]
+    Refusal --> Output[Response in chat]
+    Answer --> Translate{Telugu selected?}
+    Fallback --> Translate
+    Translate --> Output
+
+    UI -->|Masked query and result metadata| Logs[Local JSONL logs]
+    Logs --> Analytics[Analytics tab]
+    UI -->|Prepare handoff| Handoff[Masked conversation summary for human agent]
+```
+
+Intent confidence is displayed for context and does not block retrieval. Safety checks can stop a request before retrieval; if document evidence or answer checks are insufficient, the app falls back instead of relying on an unsupported generated answer.
+
 ## Screenshots
 
 These screenshots were captured on December 9, 2026. Evaluation and analytics values reflect the local data and code at the time of capture; rerun evaluation before quoting the numbers.
