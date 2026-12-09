@@ -15,6 +15,9 @@
 | 24ATA05023 | B. Tejeswar Reddy |
 | 24ATA05240 | N Harthik Raj |
 
+## College 
+G Pullaiah College of Engineering and Technology 
+
 ## Solution overview
 
 This project is a local Streamlit copilot that helps answer common SBI banking-support questions. It classifies a customer's intent across the 77 Banking77 categories, searches approved SBI documents, and provides evidence-based answers with document and page citations. Safety checks handle investment advice, out-of-scope requests, prompt injection, credentials, and requests for another person's private information. Customers can prepare a masked conversation summary for a human agent. The app also includes a 30-question evaluation view and an analytics dashboard based on local conversation logs.
